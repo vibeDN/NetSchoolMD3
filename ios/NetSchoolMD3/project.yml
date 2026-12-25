@@ -11,6 +11,8 @@ targets:
       - Sources/App
     settings:
       base:
+        PRODUCT_NAME: NetSchoolMD3
+        SWIFT_VERSION: "5.0"
         PRODUCT_BUNDLE_IDENTIFIER: ru.netschool.md3.ios
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: NetSchool MD3
@@ -35,6 +37,8 @@ targets:
       - Sources/Widget
     settings:
       base:
+        PRODUCT_NAME: NetSchoolMD3Widget
+        SWIFT_VERSION: "5.0"
         PRODUCT_BUNDLE_IDENTIFIER: ru.netschool.md3.ios.widget
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: Расписание

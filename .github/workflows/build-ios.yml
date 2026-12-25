@@ -1,0 +1,46 @@
+name: Build iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'ios/**'
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode Project
+        working-directory: ios/NetSchoolMD3
+        run: xcodegen generate
+
+      - name: Build Unsigned Archive
+        working-directory: ios/NetSchoolMD3
+        run: |
+          xcodebuild -project NetSchoolMD3.xcodeproj \
+            -scheme NetSchoolMD3 \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            -derivedDataPath build
+
+      - name: Package IPA
+        working-directory: ios/NetSchoolMD3
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/NetSchoolMD3.app Payload/
+          zip -r NetSchoolMD3.ipa Payload
+
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NetSchoolMD3-iOS-IPA
+          path: ios/NetSchoolMD3/NetSchoolMD3.ipa

@@ -1,0 +1,11 @@
+.gradle/
+build/
+app/build/
+local.properties
+.idea/
+*.iml
+backend/node_modules/
+backend/.wrangler/
+ios/NetSchoolMD3/build/
+ios/NetSchoolMD3/*.xcodeproj/
+ios/NetSchoolMD3/*.ipa

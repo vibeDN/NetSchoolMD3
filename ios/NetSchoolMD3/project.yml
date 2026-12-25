@@ -1,0 +1,47 @@
+name: NetSchoolMD3
+options:
+  bundleIdPrefix: ru.netschool.md3
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  NetSchoolMD3:
+    type: application
+    platform: iOS
+    sources:
+      - Sources/App
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ru.netschool.md3.ios
+        INFOPLIST_KEY_CFBundleDisplayName: NetSchool MD3
+        INFOPLIST_KEY_UILaunchScreen_Generation: true
+        INFOPLIST_KEY_CFBundleURLTypes:
+          - CFBundleURLSchemes:
+              - irtech
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+        CODE_SIGN_IDENTITY: ""
+    entitlements:
+      path: NetSchoolMD3.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.ru.netschool.md3.ios
+    dependencies:
+      - target: NetSchoolMD3Widget
+  NetSchoolMD3Widget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Sources/Widget
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ru.netschool.md3.ios.widget
+        INFOPLIST_KEY_CFBundleDisplayName: Расписание
+        INFOPLIST_KEY_NSExtension_NSExtensionPointIdentifier: com.apple.widgetkit-extension
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+        CODE_SIGN_IDENTITY: ""
+    entitlements:
+      path: NetSchoolMD3Widget.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.ru.netschool.md3.ios

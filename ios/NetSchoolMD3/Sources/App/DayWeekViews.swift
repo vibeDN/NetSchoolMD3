@@ -36,7 +36,15 @@ struct DayView: View {
                 if loading {
                     ProgressView().frame(maxHeight: .infinity)
                 } else if lessons.isEmpty {
-                    ContentUnavailableView("Уроков нет", systemImage: "calendar.badge.exclamationmark")
+                    VStack(spacing: 8) {
+                        Image(systemName: "calendar.badge.exclamationmark")
+                            .font(.largeTitle)
+                            .foregroundStyle(.secondary)
+                        Text("Уроков нет")
+                            .font(.headline)
+                            .foregroundStyle(.secondary)
+                    }
+                    .frame(maxHeight: .infinity)
                 } else {
                     List(lessons) { lesson in
                         let dateStr = isoDayFmt.string(from: currentDate)

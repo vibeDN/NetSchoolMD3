@@ -82,8 +82,10 @@ final class NetSchoolAPI {
         do {
             let (data, resp) = try await URLSession.shared.data(for: req)
             let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
-            if code == 401 && retry && await refreshTokens() {
-                return try await request(path, method: method, body: body, retry: false)
+            if code == 401 && retry {
+                if await refreshTokens() {
+                    return try await request(path, method: method, body: body, retry: false)
+                }
             }
             guard (200...299).contains(code) else {
                 throw NSError(domain: "NetSchool", code: code, userInfo: [NSLocalizedDescriptionKey: "HTTP \(code)"])

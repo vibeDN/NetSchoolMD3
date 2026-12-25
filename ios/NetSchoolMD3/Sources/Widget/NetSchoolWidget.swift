@@ -97,7 +97,17 @@ struct NetSchoolWidgetView: View {
             }
             Spacer(minLength: 0)
         }
-        .containerBackground(.fill.tertiary, for: .widget)
+        .modifier(WidgetBgCompat())
+    }
+}
+
+private struct WidgetBgCompat: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 17.0, *) {
+            content.containerBackground(.fill.tertiary, for: .widget)
+        } else {
+            content.padding(12)
+        }
     }
 }
 

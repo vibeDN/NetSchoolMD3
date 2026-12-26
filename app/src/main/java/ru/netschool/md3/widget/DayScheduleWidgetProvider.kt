@@ -25,6 +25,18 @@ class DayScheduleWidgetProvider : AppWidgetProvider() {
     }
 
     override fun onReceive(context: Context, intent: Intent) {
+        if (intent.data?.scheme == "netschool") {
+            when (intent.data?.host) {
+                "toggle" -> {
+                    toggleMode(context)
+                    return
+                }
+                "refresh" -> {
+                    updateAll(context)
+                    return
+                }
+            }
+        }
         super.onReceive(context, intent)
         when (intent.action) {
             ACTION_REFRESH,
@@ -71,7 +83,7 @@ class DayScheduleWidgetProvider : AppWidgetProvider() {
             for (widgetId in appWidgetIds) {
                 val views = RemoteViews(appCtx.packageName, R.layout.widget_day_schedule)
                 views.setTextViewText(R.id.widget_title, titleText)
-                views.setTextViewText(R.id.widget_mode_btn, if (compactMode) "Весь день" else "Сейчас")
+                views.setTextViewText(R.id.widget_mode_btn, if (compactMode) "Сейчас" else "Весь день")
                 views.setTextViewText(
                     R.id.widget_empty,
                     if (compactMode) "Уроки на сегодня закончились" else "На сегодня уроков нет"
@@ -95,23 +107,27 @@ class DayScheduleWidgetProvider : AppWidgetProvider() {
                 views.setOnClickPendingIntent(R.id.widget_empty, openAppIntent)
                 views.setPendingIntentTemplate(R.id.widget_lessons_list, openAppIntent)
 
-                val toggleIntent = PendingIntent.getActivity(
+                val toggleIntent = PendingIntent.getBroadcast(
                     appCtx,
                     widgetId * 10 + 2,
-                    Intent(appCtx, WidgetActionActivity::class.java).apply {
-                        action = ACTION_TOGGLE_MODE
-                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+                    Intent(AppWidgetManager.ACTION_APPWIDGET_UPDATE).apply {
+                        component = ComponentName(appCtx, DayScheduleWidgetProvider::class.java)
+                        putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, intArrayOf(widgetId))
+                        data = Uri.parse("netschool://toggle/$widgetId")
+                        addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
                     },
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                 )
                 views.setOnClickPendingIntent(R.id.widget_mode_btn, toggleIntent)
 
-                val refreshIntent = PendingIntent.getActivity(
+                val refreshIntent = PendingIntent.getBroadcast(
                     appCtx,
                     widgetId * 10 + 1,
-                    Intent(appCtx, WidgetActionActivity::class.java).apply {
-                        action = ACTION_REFRESH
-                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+                    Intent(AppWidgetManager.ACTION_APPWIDGET_UPDATE).apply {
+                        component = ComponentName(appCtx, DayScheduleWidgetProvider::class.java)
+                        putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, intArrayOf(widgetId))
+                        data = Uri.parse("netschool://refresh/$widgetId")
+                        addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
                     },
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                 )

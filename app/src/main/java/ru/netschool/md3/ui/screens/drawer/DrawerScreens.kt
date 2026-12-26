@@ -346,7 +346,11 @@ fun SettingsScreen(
 
         Spacer(Modifier.height(4.dp))
         Text("Логи приложения", style = MaterialTheme.typography.titleMedium)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        @OptIn(ExperimentalLayoutApi::class)
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             Button(onClick = { saveLogLauncher.launch("netschool-md3-logs.txt") }) {
                 Text("Скачать (.txt)")
             }

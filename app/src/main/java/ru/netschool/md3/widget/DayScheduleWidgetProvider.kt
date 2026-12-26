@@ -31,9 +31,9 @@ class DayScheduleWidgetProvider : AppWidgetProvider() {
             Intent.ACTION_DATE_CHANGED,
             Intent.ACTION_TIME_CHANGED -> updateAll(context)
             ACTION_TOGGLE_MODE -> {
-                val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                 val current = prefs.getBoolean(KEY_COMPACT_MODE, false)
-                prefs.edit().putBoolean(KEY_COMPACT_MODE, !current).apply()
+                prefs.edit().putBoolean(KEY_COMPACT_MODE, !current).commit()
                 updateAll(context)
             }
         }
@@ -94,16 +94,22 @@ class DayScheduleWidgetProvider : AppWidgetProvider() {
 
                 val toggleIntent = PendingIntent.getBroadcast(
                     appCtx,
-                    2,
-                    Intent(appCtx, DayScheduleWidgetProvider::class.java).apply { action = ACTION_TOGGLE_MODE },
+                    widgetId * 10 + 2,
+                    Intent(appCtx, DayScheduleWidgetProvider::class.java).apply {
+                        action = ACTION_TOGGLE_MODE
+                        addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
+                    },
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                 )
                 views.setOnClickPendingIntent(R.id.widget_mode_btn, toggleIntent)
 
                 val refreshIntent = PendingIntent.getBroadcast(
                     appCtx,
-                    1,
-                    Intent(appCtx, DayScheduleWidgetProvider::class.java).apply { action = ACTION_REFRESH },
+                    widgetId * 10 + 1,
+                    Intent(appCtx, DayScheduleWidgetProvider::class.java).apply {
+                        action = ACTION_REFRESH
+                        addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
+                    },
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                 )
                 views.setOnClickPendingIntent(R.id.widget_refresh, refreshIntent)

@@ -7,6 +7,7 @@ import android.widget.RemoteViews
 import android.widget.RemoteViewsService
 import kotlinx.coroutines.runBlocking
 import ru.netschool.md3.R
+import ru.netschool.md3.data.AppLogger
 import ru.netschool.md3.data.AuthStore
 import ru.netschool.md3.data.api.NetSchoolApi
 import ru.netschool.md3.data.model.ClassMeeting
@@ -70,6 +71,7 @@ private class DayScheduleFactory(private val context: Context) : RemoteViewsServ
             } else {
                 lessons
             }
+            AppLogger.log(context, "WIDGET_SVC", "onDataSetChanged date=$dateStr time=$nowHhMm compact=$compactMode total=${lessons.size} shown=${items.size}")
         }
     }
 

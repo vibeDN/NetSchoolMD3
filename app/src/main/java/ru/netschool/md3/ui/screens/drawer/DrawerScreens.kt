@@ -1,6 +1,9 @@
 package ru.netschool.md3.ui.screens.drawer
 
 import android.text.Html
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -47,6 +50,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import ru.netschool.md3.data.AppLogger
 import ru.netschool.md3.data.AuthStore
 import ru.netschool.md3.data.SessionState
 import ru.netschool.md3.data.api.NetSchoolApi
@@ -320,6 +324,47 @@ fun SettingsScreen(
         }
         otaStatus?.let {
             Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+
+        val ctx = LocalContext.current
+        val clipboard = LocalClipboardManager.current
+        var logFeedback by remember { mutableStateOf<String?>(null) }
+        val saveLogLauncher = rememberLauncherForActivityResult(
+            ActivityResultContracts.CreateDocument("text/plain")
+        ) { uri ->
+            if (uri != null) {
+                runCatching {
+                    ctx.contentResolver.openOutputStream(uri)?.use { out ->
+                        out.write(AppLogger.read(ctx).toByteArray(Charsets.UTF_8))
+                    }
+                    logFeedback = "Лог сохранён в файл"
+                }.onFailure {
+                    logFeedback = "Ошибка сохранения: ${it.localizedMessage}"
+                }
+            }
+        }
+
+        Spacer(Modifier.height(4.dp))
+        Text("Логи приложения", style = MaterialTheme.typography.titleMedium)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = { saveLogLauncher.launch("netschool-md3-logs.txt") }) {
+                Text("Скачать (.txt)")
+            }
+            OutlinedButton(onClick = {
+                clipboard.setText(AnnotatedString(AppLogger.read(ctx)))
+                logFeedback = "Скопировано в буфер"
+            }) {
+                Text("Копировать")
+            }
+            OutlinedButton(onClick = {
+                AppLogger.clear(ctx)
+                logFeedback = "Логи очищены"
+            }) {
+                Text("Очистить")
+            }
+        }
+        logFeedback?.let {
+            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
         }
     }
 }

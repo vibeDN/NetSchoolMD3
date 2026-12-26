@@ -10,6 +10,7 @@ import android.net.Uri
 import android.widget.RemoteViews
 import ru.netschool.md3.MainActivity
 import ru.netschool.md3.R
+import ru.netschool.md3.data.AppLogger
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -21,10 +22,12 @@ class DayScheduleWidgetProvider : AppWidgetProvider() {
         appWidgetManager: AppWidgetManager,
         appWidgetIds: IntArray
     ) {
+        AppLogger.log(context, "WIDGET", "onUpdate ids=${appWidgetIds.joinToString()}")
         updateWidgets(context, appWidgetManager, appWidgetIds)
     }
 
     override fun onReceive(context: Context, intent: Intent) {
+        AppLogger.log(context, "WIDGET", "onReceive action=${intent.action} data=${intent.data}")
         if (intent.data?.scheme == "netschool") {
             when (intent.data?.host) {
                 "toggle" -> {
@@ -56,7 +59,9 @@ class DayScheduleWidgetProvider : AppWidgetProvider() {
             val appCtx = context.applicationContext
             val prefs = appCtx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             val current = prefs.getBoolean(KEY_COMPACT_MODE, false)
-            prefs.edit().putBoolean(KEY_COMPACT_MODE, !current).commit()
+            val next = !current
+            prefs.edit().putBoolean(KEY_COMPACT_MODE, next).commit()
+            AppLogger.log(appCtx, "WIDGET", "toggleMode $current -> $next")
             updateAll(appCtx)
         }
 
@@ -79,6 +84,7 @@ class DayScheduleWidgetProvider : AppWidgetProvider() {
             val titleText = titleFmt.format(cal.time).replaceFirstChar { it.uppercase() }
             val compactMode = appCtx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                 .getBoolean(KEY_COMPACT_MODE, false)
+            AppLogger.log(appCtx, "WIDGET", "updateWidgets ids=${appWidgetIds.joinToString()} title='$titleText' compact=$compactMode")
 
             for (widgetId in appWidgetIds) {
                 val views = RemoteViews(appCtx.packageName, R.layout.widget_day_schedule)

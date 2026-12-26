@@ -18,6 +18,7 @@ import okhttp3.MultipartBody
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import ru.netschool.md3.data.AppLogger
 import ru.netschool.md3.data.AuthStore
 import ru.netschool.md3.data.model.AnnouncementItem
 import ru.netschool.md3.data.model.AssignmentDetail
@@ -478,13 +479,16 @@ class NetSchoolApi(
                 }
                 val respBody = resp.body?.string() ?: ""
                 if (!resp.isSuccessful) {
+                    AppLogger.log(context, "API", "GET ${httpUrl.encodedPath} -> HTTP ${resp.code}")
                     throw IOException("HTTP ${resp.code}: ${respBody.take(300)}")
                 }
+                AppLogger.log(context, "API", "GET ${httpUrl.encodedPath} -> 200 (${respBody.length}b)")
                 getCache[cacheKey] = CacheEntry(respBody, System.currentTimeMillis())
                 runCatching { cacheFileFor(cacheKey).writeText(respBody) }
                 respBody
             }
         } catch (e: IOException) {
+            AppLogger.log(context, "API", "GET ${httpUrl.encodedPath} err=${e.message}")
             val diskFile = cacheFileFor(cacheKey)
             if (diskFile.exists()) {
                 val offlineBody = diskFile.readText()

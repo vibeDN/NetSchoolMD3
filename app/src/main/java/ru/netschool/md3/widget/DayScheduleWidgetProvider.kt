@@ -27,7 +27,9 @@ class DayScheduleWidgetProvider : AppWidgetProvider() {
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         when (intent.action) {
-            ACTION_REFRESH -> updateAll(context)
+            ACTION_REFRESH,
+            Intent.ACTION_DATE_CHANGED,
+            Intent.ACTION_TIME_CHANGED -> updateAll(context)
             ACTION_TOGGLE_MODE -> {
                 val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                 val current = prefs.getBoolean(KEY_COMPACT_MODE, false)
@@ -86,7 +88,8 @@ class DayScheduleWidgetProvider : AppWidgetProvider() {
                     Intent(appCtx, MainActivity::class.java),
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                 )
-                views.setOnClickPendingIntent(R.id.widget_root, openAppIntent)
+                views.setOnClickPendingIntent(R.id.widget_title, openAppIntent)
+                views.setOnClickPendingIntent(R.id.widget_empty, openAppIntent)
                 views.setPendingIntentTemplate(R.id.widget_lessons_list, openAppIntent)
 
                 val toggleIntent = PendingIntent.getBroadcast(

@@ -22,6 +22,11 @@ import ru.netschool.md3.ui.screens.main.MainScaffold
 import ru.netschool.md3.ui.theme.NetSchoolTheme
 
 class MainActivity : ComponentActivity() {
+    override fun onResume() {
+        super.onResume()
+        ru.netschool.md3.widget.DayScheduleWidgetProvider.updateAll(applicationContext)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableHighRefreshRate()

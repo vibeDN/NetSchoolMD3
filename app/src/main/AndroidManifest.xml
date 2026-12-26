@@ -28,6 +28,8 @@
             android:label="Расписание на день">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="ru.netschool.md3.widget.ACTION_REFRESH" />
                 <action android:name="ru.netschool.md3.widget.ACTION_TOGGLE_MODE" />
             </intent-filter>

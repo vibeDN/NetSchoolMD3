@@ -30,12 +30,7 @@ class DayScheduleWidgetProvider : AppWidgetProvider() {
             ACTION_REFRESH,
             Intent.ACTION_DATE_CHANGED,
             Intent.ACTION_TIME_CHANGED -> updateAll(context)
-            ACTION_TOGGLE_MODE -> {
-                val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                val current = prefs.getBoolean(KEY_COMPACT_MODE, false)
-                prefs.edit().putBoolean(KEY_COMPACT_MODE, !current).commit()
-                updateAll(context)
-            }
+            ACTION_TOGGLE_MODE -> toggleMode(context)
         }
     }
 
@@ -44,6 +39,14 @@ class DayScheduleWidgetProvider : AppWidgetProvider() {
         const val ACTION_TOGGLE_MODE = "ru.netschool.md3.widget.ACTION_TOGGLE_MODE"
         private const val PREFS_NAME = "widget_prefs"
         private const val KEY_COMPACT_MODE = "compact_mode"
+
+        fun toggleMode(context: Context) {
+            val appCtx = context.applicationContext
+            val prefs = appCtx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val current = prefs.getBoolean(KEY_COMPACT_MODE, false)
+            prefs.edit().putBoolean(KEY_COMPACT_MODE, !current).commit()
+            updateAll(appCtx)
+        }
 
         fun updateAll(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
@@ -92,23 +95,23 @@ class DayScheduleWidgetProvider : AppWidgetProvider() {
                 views.setOnClickPendingIntent(R.id.widget_empty, openAppIntent)
                 views.setPendingIntentTemplate(R.id.widget_lessons_list, openAppIntent)
 
-                val toggleIntent = PendingIntent.getBroadcast(
+                val toggleIntent = PendingIntent.getActivity(
                     appCtx,
                     widgetId * 10 + 2,
-                    Intent(appCtx, DayScheduleWidgetProvider::class.java).apply {
+                    Intent(appCtx, WidgetActionActivity::class.java).apply {
                         action = ACTION_TOGGLE_MODE
-                        addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
                     },
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                 )
                 views.setOnClickPendingIntent(R.id.widget_mode_btn, toggleIntent)
 
-                val refreshIntent = PendingIntent.getBroadcast(
+                val refreshIntent = PendingIntent.getActivity(
                     appCtx,
                     widgetId * 10 + 1,
-                    Intent(appCtx, DayScheduleWidgetProvider::class.java).apply {
+                    Intent(appCtx, WidgetActionActivity::class.java).apply {
                         action = ACTION_REFRESH
-                        addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
                     },
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                 )
